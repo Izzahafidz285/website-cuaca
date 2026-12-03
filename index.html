@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Cuaca - M IZZA ANURA HAFIDZ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Bagian Data Diri (Sebelum Tampilan Judul / Cuaca) -->
+  <header class="identity-banner">
+    <div class="identity-container">
+      <div class="identity-item">
+        <span class="identity-label">Nama:</span>
+        <span class="identity-value">M IZZA ANURA HAFIDZ</span>
+      </div>
+      <div class="identity-item">
+        <span class="identity-label">NPM:</span>
+        <span class="identity-value">50424660</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Judul Website Cuaca -->
+    <section class="app-header">
+      <h1>Informasi Cuaca</h1>
+      <p>Pantau kondisi cuaca terkini berdasarkan kota, provinsi, atau negara menggunakan Open-Meteo Public API.</p>
+    </section>
+
+    <!-- Form Pencarian Lokasi -->
+    <section class="search-section">
+      <form id="search-form" class="search-form">
+        <input
+          type="text"
+          id="city-input"
+          placeholder="Cari nama kota / provinsi / negara (contoh: Jakarta, Bandung, Tokyo)..."
+          autocomplete="off"
+          required
+        >
+        <button type="submit" id="search-btn">Cari Cuaca</button>
+      </form>
+
+      <div class="quick-cities">
+        <span>Pilih cepat:</span>
+        <button type="button" class="quick-btn" data-city="Jakarta">Jakarta</button>
+        <button type="button" class="quick-btn" data-city="Bandung">Bandung</button>
+        <button type="button" class="quick-btn" data-city="Surabaya">Surabaya</button>
+        <button type="button" class="quick-btn" data-city="Yogyakarta">Yogyakarta</button>
+        <button type="button" class="quick-btn" data-city="Tokyo">Tokyo</button>
+      </div>
+    </section>
+
+    <!-- Status Loading / Error -->
+    <div id="status-message" class="status-message hidden"></div>
+
+    <!-- Tampilan Cuaca Utama -->
+    <section id="weather-card" class="weather-card hidden">
+      <div class="weather-main">
+        <div class="location-info">
+          <h2 id="location-name">-</h2>
+          <p id="location-region">-</p>
+          <p id="current-date" class="date-text">-</p>
+        </div>
+        <div class="temp-display">
+          <span id="weather-icon" class="weather-icon">☀️</span>
+          <div>
+            <div id="temperature" class="temperature">--°C</div>
+            <div id="weather-desc" class="weather-desc">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="weather-details">
+        <div class="detail-box">
+          <span class="detail-label">Terasa Seperti</span>
+          <span id="feels-like" class="detail-value">--°C</span>
+        </div>
+        <div class="detail-box">
+          <span class="detail-label">Kelembapan</span>
+          <span id="humidity" class="detail-value">--%</span>
+        </div>
+        <div class="detail-box">
+          <span class="detail-label">Kecepatan Angin</span>
+          <span id="wind-speed" class="detail-value">-- km/jam</span>
+        </div>
+        <div class="detail-box">
+          <span class="detail-label">Curah Hujan</span>
+          <span id="precipitation" class="detail-value">-- mm</span>
+        </div>
+      </div>
+
+      <!-- Prakiraan 5 Hari -->
+      <div class="forecast-section">
+        <h3>Prakiraan 5 Hari ke Depan</h3>
+        <div id="forecast-grid" class="forecast-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Sumber Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo Public API</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
