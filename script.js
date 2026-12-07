@@ -66,6 +66,11 @@ function formatDayName(dateStr) {
   });
 }
 
+function formatTimeOnly(isoDateTime) {
+  if (!isoDateTime || !isoDateTime.includes("T")) return "-";
+  return isoDateTime.split("T")[1].slice(0, 5);
+}
+
 async function fetchWeatherByCity(city) {
   showStatus(`Mencari data cuaca untuk "${city}"...`);
   weatherCard.classList.add("hidden");
@@ -89,12 +94,12 @@ async function fetchWeatherByCity(city) {
     const place = geoData.results[0];
     const { latitude, longitude, name, admin1, country } = place;
 
-    // 2. Ambil data cuaca terkini & prakiraan 5 hari dari Open-Meteo Forecast API
+    // 2. Ambil data cuaca terkini & prakiraan harian 7 hari dari Open-Meteo Forecast API
     const weatherUrl =
       `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
-      `&timezone=auto&forecast_days=5`;
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset` +
+      `&timezone=auto&forecast_days=7`;
 
     const weatherRes = await fetch(weatherUrl);
     if (!weatherRes.ok) {
@@ -135,19 +140,32 @@ function renderWeather(place, data) {
   windSpeedEl.textContent = `${current.wind_speed_10m} km/jam`;
   precipitationEl.textContent = `${current.precipitation} mm`;
 
-  // Render prakiraan 5 hari
+  // Render prakiraan harian (7 hari)
   forecastGridEl.innerHTML = "";
   for (let i = 0; i < daily.time.length; i++) {
     const dayInfo = getWeatherInfo(daily.weather_code[i]);
     const maxTemp = Math.round(daily.temperature_2m_max[i]);
     const minTemp = Math.round(daily.temperature_2m_min[i]);
+    const rainProb = daily.precipitation_probability_max?.[i] ?? 0;
+    const rainSum = daily.precipitation_sum?.[i] ?? 0;
+    const maxWind = daily.wind_speed_10m_max?.[i] ?? 0;
+    const uvMax = daily.uv_index_max?.[i] ?? 0;
+    const sunrise = formatTimeOnly(daily.sunrise?.[i]);
+    const sunset = formatTimeOnly(daily.sunset?.[i]);
 
     const item = document.createElement("div");
     item.className = "forecast-item";
     item.innerHTML = `
       <div class="forecast-day">${formatDayName(daily.time[i])}</div>
       <div class="forecast-icon">${dayInfo.icon}</div>
+      <div class="forecast-desc">${dayInfo.desc}</div>
       <div class="forecast-temps">${maxTemp}°C <span>/ ${minTemp}°C</span></div>
+      <div class="forecast-meta">
+        <div class="forecast-meta-row"><span>💧 Peluang Hujan</span><strong>${rainProb}% (${rainSum} mm)</strong></div>
+        <div class="forecast-meta-row"><span>💨 Angin Maks</span><strong>${maxWind} km/jam</strong></div>
+        <div class="forecast-meta-row"><span>☀️ Indeks UV</span><strong>${uvMax}</strong></div>
+        <div class="forecast-meta-row"><span>🌅 Terbit / 🌇 Terbenam</span><strong>${sunrise} / ${sunset}</strong></div>
+      </div>
     `;
     forecastGridEl.appendChild(item);
   }
